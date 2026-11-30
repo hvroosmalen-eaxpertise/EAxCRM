@@ -10,7 +10,7 @@ Exercises bpmn_config.NEWSLETTER's hierarchical_format (recursive MD writer)
 """
 import argparse
 import bpmn_engine
-from bpmn_config import NEWSLETTER
+from eacrm_configs import NEWSLETTER
 
 
 def main():

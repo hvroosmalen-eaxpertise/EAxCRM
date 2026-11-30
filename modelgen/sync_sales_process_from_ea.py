@@ -8,7 +8,7 @@ docs/superpowers/specs/2026-07-03-bpmn-config-driven-engine-design.md).
 """
 import argparse
 import bpmn_engine
-from bpmn_config import SALES
+from eacrm_configs import SALES
 
 
 def main():

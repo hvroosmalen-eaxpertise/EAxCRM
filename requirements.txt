@@ -2,3 +2,6 @@ django>=6.0
 requests
 beautifulsoup4
 PyMuPDF
+
+# shared EA modelling engine (EAxModelSkills)
+-e C:/Users/hanva/source/repos/EAxModelSkills

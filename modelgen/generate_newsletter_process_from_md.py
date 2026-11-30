@@ -11,7 +11,7 @@ most complex of the 3 BPMN configs.
 """
 import argparse
 import bpmn_engine
-from bpmn_config import NEWSLETTER
+from eacrm_configs import NEWSLETTER
 
 
 def main():

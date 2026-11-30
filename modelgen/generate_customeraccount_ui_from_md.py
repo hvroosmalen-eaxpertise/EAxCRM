@@ -8,7 +8,7 @@ docs/superpowers/specs/2026-07-06-wireframe-diagrams-design.md).
 """
 import argparse
 import wireframe_engine
-from wireframe_config import CUSTOMER_ACCOUNT_UI
+from eacrm_configs import CUSTOMER_ACCOUNT_UI
 
 
 def main():
