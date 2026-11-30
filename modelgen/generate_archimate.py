@@ -569,6 +569,10 @@ def main():
     parser = argparse.ArgumentParser(description="Generate ArchiMate model in EAxCRM.qea")
     parser.add_argument("--qea", default=DEFAULT_QEA)
     parser.add_argument("--md", default=DEFAULT_MD)
+    parser.add_argument("--package", default="EAxCRM",
+                         help="Package that holds the ArchiMate elements (created if missing).")
+    parser.add_argument("--diagram", default="EAxCRM ArchiMate",
+                         help="Name of the ArchiMate diagram inside --package.")
     parser.add_argument("--state-dir", default=SCRIPT_DIR,
                          help="Directory for the changelog and GUID-map files (default: script dir). "
                               "Override in tests so runs against a sandboxed --qea don't touch the real ones.")
@@ -607,7 +611,7 @@ def main():
             app_arch = root.Packages.AddNew("Application Architecture", "Package")
             app_arch.Update()
             root.Update()
-        eax_pkg = get_or_create_package(app_arch, "EAxCRM")
+        eax_pkg = get_or_create_package(app_arch, args.package)
         log("Package resolved.")
 
         # Phase 1: Elements
@@ -664,7 +668,7 @@ def main():
         if not diag:
             for i in range(eax_pkg.Diagrams.Count):
                 d = eax_pkg.Diagrams.GetAt(i)
-                if d.Name == "EAxCRM ArchiMate":
+                if d.Name == args.diagram:
                     diag = d
                     break
 
@@ -672,7 +676,7 @@ def main():
 
         is_new_diag = False
         if not diag:
-            diag = eax_pkg.Diagrams.AddNew("EAxCRM ArchiMate", DIAGRAM_NATIVE_TYPE)
+            diag = eax_pkg.Diagrams.AddNew(args.diagram, DIAGRAM_NATIVE_TYPE)
             diag.Update()
             eax_pkg.Update()
             is_new_diag = True
@@ -707,7 +711,7 @@ def main():
             else:
                 print("  Diagram already has all elements — preserving manual layout")
 
-        ensure_diagram_toolbox(diag, is_new_diag, label="EAxCRM ArchiMate")
+        ensure_diagram_toolbox(diag, is_new_diag, label=args.diagram)
         print(f"  Diagram toolbox: {DIAGRAM_STYLEEX_MDGDGM}")
 
     clog.checkpoint("Diagram complete")

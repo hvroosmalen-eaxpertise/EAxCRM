@@ -203,6 +203,10 @@ def main():
     parser = argparse.ArgumentParser(description="Generate requirements in EAxCRM.qea from Markdown")
     parser.add_argument("--qea", default=DEFAULT_QEA)
     parser.add_argument("--md", default=DEFAULT_MD)
+    parser.add_argument("--package", default="EAxCRM Requirements",
+                         help="Package that holds the requirements (created under the model root if missing).")
+    parser.add_argument("--diagram", default="EAxCRM Requirements",
+                         help="Name of the requirements diagram inside --package.")
     parser.add_argument("--state-dir", default=SCRIPT_DIR,
                          help="Directory for the changelog and GUID-map files (default: script dir). "
                               "Override in tests so runs against a sandboxed --qea don't touch the real ones.")
@@ -239,12 +243,12 @@ def main():
     print(f"Connected: {repo.ConnectionString}")
 
     root = ea_session.get_model_root(repo)
-    pkg = find_package(root, "EAxCRM Requirements")
+    pkg = find_package(root, args.package)
     if not pkg:
-        print("FAIL: 'EAxCRM Requirements' package not found")
-        repo.CloseFile()
-        ea_session.kill_new_ea_processes(before_pids)
-        sys.exit(1)
+        pkg = root.Packages.AddNew(args.package, "")
+        pkg.Update()
+        root.Packages.Refresh()
+        print(f"  Created package '{args.package}'")
 
     try:
         # Build existing elements lookup
@@ -437,12 +441,12 @@ def main():
         if not diag:
             for i in range(pkg.Diagrams.Count):
                 d = pkg.Diagrams.GetAt(i)
-                if d.Name == "EAxCRM Requirements":
+                if d.Name == args.diagram:
                     diag = d
                     break
 
         if not diag:
-            diag = pkg.Diagrams.AddNew("EAxCRM Requirements", "Logical")
+            diag = pkg.Diagrams.AddNew(args.diagram, "Logical")
             diag.Update()
             pkg.Update()
             guid_map[diag_guid_key] = diag.DiagramGUID
