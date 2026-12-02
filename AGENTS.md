@@ -3,6 +3,9 @@
 ## Purpose
 A CRM system for managing Sparx EA customers, their communications, and newsletter campaigns.
 
+## Every project must be rebuildable from its Markdown
+The rule for this is in the shared file `../EAxModelSkills/AGENTS.md` (and `skills/ea-model-common/SKILL.md` there, "Full Model Rebuild"). Read it before changing the model. EAxCRM does not have a `rebuild.py` yet.
+
 ## MANDATORY: Model Sync Before Discussion
 **Before ANY discussion or work involving the data model (entities, attributes, relationships), you MUST first run:**
 ```
@@ -10,16 +13,12 @@ python modelgen\sync_ldm_from_ea.py
 ```
 This reads the current state from `EAxCRM.qea` and updates `EAxCRM-DataModel.md`. Only then do you have the current model to discuss.
 
-Without this sync, any conversation about the model is based on stale data. The EA repo is the canonical source — the MD file must reflect it before we proceed.
+The general rule for syncing before discussion is in `../EAxModelSkills/AGENTS.md`. The EA repo is the canonical source, so the MD file must reflect it before we proceed.
 
 **After any sync that changes the model, you MUST update this AGENTS.md** to document new entities, renamed entities, new attributes, and new relationships. Review the diff of `EAxCRM-DataModel.md` and update the "Data Model Summary" section below.
 
 ## 🚫 MANDATORY: NEVER Kill EA Processes
-**You must NEVER kill or stop any EA.exe process.** Not external tools, not PowerShell, not taskkill, not Stop-Process, nothing. The user has EA open and may have unsaved diagram layout work.
-
-The generator scripts (`generate_*.py`) have their own safe cleanup: they track PIDs that existed *before* the script started via `before_pids`, and only kill new PIDs that their own EA COM API invocation created. That is the ONLY acceptable EA process cleanup mechanism.
-
-**Rule**: If you need to clear a lock on `EAxCRM.qea`, ask the user to close EA. Never touch EA processes yourself.
+The general rule is in `../EAxModelSkills/AGENTS.md` ("Never kill EA processes"). For EAxCRM: if a lock on `EAxCRM.qea` blocks you, ask the user to close EA.
 
 ## Modelling vs Implementation Level
 Unless I say "implement in Django" or "update the models.py", we stay at **modelling level** — only the EA data model (`EAxCRM.qea`) and `EAxCRM-DataModel.md` are changed. No Django code, no database migrations, no Python model files. This avoids premature coupling between the logical model and the implementation.
@@ -248,10 +247,7 @@ Controls the UML base type shape in Sparx EA. Set via `ELEMENT_BASE_TYPE` in the
 - All model operations go through COM API (elements, relationships, diagram). Direct SQLite is used only as a workaround for COM API limitations:
   - Phase 1b: Fix `Object_Type` and `t_xref.Description` via SQLite (COM API `AddNew` doesn't always set the right base type, and `StereotypeEx` leaves `t_xref.Description` NULL for elements)
 - `repo.CloseFile()` can hang; use try/finally with except: pass
-- EA processes (EA.exe) accumulate between runs — script tracks pre-existing PIDs and only kills its own zombie EA processes after each phase
-- **Zombie cleanup is MANDATORY** after every generator run: run `Get-Process -Name EA | Stop-Process -Force` to clean up zombie EA processes that the generator created. Zombies lock the `.qea` file and prevent EA from starting.
-- **Exception:** Always ask the user first if they have a real EA session open. Never kill if the user is actively working in EA.
-- The generator scripts' `kill_new_ea_processes()` handles intra-run cleanup safely (only kills PIDs that didn't exist before the script started).
+- EA process cleanup follows the shared rule in `../EAxModelSkills/AGENTS.md`. Agents never stop EA.exe themselves, including after a generator run.
 - GUID map file: `modelgen/archimate_guid_map.json`
 
 ## Markdown Model File Format
@@ -375,10 +371,7 @@ Both sales and newsletter BPMN generators used `dl.LineStyle = 5` with comment `
 - `generate_requirements_from_md.py` — COM API only, creates/updates requirements in EA from MD, including parent Aggregation connectors, Realisation connectors to entities, and diagram placement (idempotent, saves GUID map)
 
 ## HARD RULE: COM API Only for Writes
-- **NEVER use SQLite to create, update, or delete anything in EA** — not elements, not connectors, not diagrams, not t_xref, not tagged values, nothing.
-- All generators use the **EA COM API** (`win32com.client.Dispatch("EA.Repository")`) exclusively
-- Sync scripts may use SQLite for **read-only** queries (EA → MD direction only)
-- Direct SQLite writes to `EAxCRM.qea` are **FORBIDDEN** — EA must always be the access layer
+The rule is in `skills/ea-model-common/SKILL.md` ("HARD RULE: model work only through EA COM interop"). All EAxCRM generators use the EA COM API, and SQLite writes to `EAxCRM.qea` are forbidden.
 
 ### Attribute Type Mapping
 - **MD → EA** (`generate_ldm_from_md.py`): `text` → `string`
@@ -496,10 +489,7 @@ each entity's own attribute count/name length instead of a fixed size
 preference, distinct from BPMN's `LineStyle = 9` (Orthogonal Rounded).
 ArchiMate connectors are not yet styled this way.
 
-**Sandbox workflow**: never test new layout/sizing/style logic against a
-real diagram — use a `Sandbox` package directly under the root Model
-package, with its own GUID map file, so it can never collide with a real
-generator's state. See the `ea-diagram-creator` skill for the full pattern.
+Sandbox testing of layout, sizing and style logic follows the shared rule in `skills/ea-model-common/SKILL.md` ("Use a Sandbox Package for Calibration/Testing"). See the `ea-diagram-creator` skill for the pattern.
 
 ## Bugfix: BPMN Event tagged value was `eventType`, real EA tag is `eventDefinition` (2026-07-02)
 
@@ -536,6 +526,8 @@ the originally-designed Message event, made after inspecting the real
 tagged-value options in EA.
 
 ## Changelog / Audit Logging
+
+The general rule (every generate and sync writes a changelog) is in `../EAxModelSkills/AGENTS.md`. The EAxCRM specifics follow.
 
 ### What it is
 - A structured Markdown changelog system for tracking EA model changes
