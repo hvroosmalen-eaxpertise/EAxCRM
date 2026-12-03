@@ -244,7 +244,7 @@ Controls the UML base type shape in Sparx EA. Set via `ELEMENT_BASE_TYPE` in the
 - Only diagram type/stereotype/t_xref are updated on re-runs
 
 ## Critical Context: COM API and SQL
-- All model operations go through the EA COM interop (elements, relationships, diagram). Reads may use `Repository.SQLQuery` with a `SELECT`. Writes never use SQL and the `.qea` file is never opened directly (see the SQL rule in `../EAxModelSkills/skills/ea-model-common/SKILL.md`).
+- All model operations go through the EA COM interop (elements, relationships, diagram). The SQL rule follows the shared section "SQL: reads through the interop only, no writes" in `../EAxModelSkills/AGENTS.md`.
 - The earlier SQLite workarounds (Phase 1b, `Object_Type` and `t_xref.Description`) are history only. Do not repeat them.
 - `repo.CloseFile()` can hang; use try/finally with except: pass
 - EA process cleanup follows the shared rule in `../EAxModelSkills/AGENTS.md`. Agents never stop EA.exe themselves, including after a generator run.
@@ -371,7 +371,7 @@ Both sales and newsletter BPMN generators used `dl.LineStyle = 5` with comment `
 - `generate_requirements_from_md.py` — COM API only, creates/updates requirements in EA from MD, including parent Aggregation connectors, Realisation connectors to entities, and diagram placement (idempotent, saves GUID map)
 
 ## HARD RULE: COM API Only for Writes
-The rule is in `skills/ea-model-common/SKILL.md` ("HARD RULE: model work only through EA COM interop"). All EAxCRM generators use the EA COM API for writes. SQL statements that write or change the model (`INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`) are forbidden through any route, and the `.qea` file is never opened directly. `SELECT` reads through `Repository.SQLQuery` are allowed.
+The shared rule is in `../EAxModelSkills/AGENTS.md` ("SQL: reads through the interop only, no writes") and `skills/ea-model-common/SKILL.md`. All EAxCRM generators use the EA COM API for writes.
 
 ### Attribute Type Mapping
 - **MD → EA** (`generate_ldm_from_md.py`): `text` → `string`
