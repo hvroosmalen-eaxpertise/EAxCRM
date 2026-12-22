@@ -7,6 +7,7 @@ import os
 
 from bpmn_config import ProcessConfig
 from wireframe_config import WireframeFlow
+from ldm_config import LdmConfig
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 QEA = r"M:\EAxCRM\models\EAxCRM.qea"
@@ -85,3 +86,16 @@ CUSTOMER_ACCOUNT_UI = WireframeFlow(
 )
 
 
+LDM = LdmConfig(
+    name="EAxCRM",
+    default_qea=QEA,
+    default_md=r"M:\EAxCRM\models\EAxCRM-DataModel.md",
+    package_name="EAxCRM Data Model",
+    parent_package_name="Data Architecture",
+    diagram_name="EAxCRM Data Model",
+    diag_guid_key="_diagram_eax_datamodel",
+    state_dir=SCRIPT_DIR,
+    title="EAxCRM — Data Model",
+    model_id="dm-eacrm",
+    purpose="Logical data model for the EAxCRM Django application",
+)
